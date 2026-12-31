@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm'
 import { mkdtemp, stat, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -634,4 +635,72 @@ test('JSON 记录分别编号，嵌套数组只为非空容器提供折叠', () 
   const { records } = parsePreview('[[],{},[1,2]]\n{"name":"[demo]"}')
   assert.deepEqual(records.map(r => r.lines[0].number), [1, 1])
   assert.deepEqual(records.map(r => r.lines.filter(l => l.last).map(l => l.last)), [[8, 7], [3]])
+})
+
+// Simulate two renderer lifetimes without touching the user's browser storage.
+test('重启只归档已确认的专属会话，保护刷新、置顶、运行中和其他工作标签', async () => {
+  const storage = () => {
+    const data = new Map()
+    return { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) }
+  }
+  function store(value) {
+    const listeners = new Set()
+    return {
+      getSnapshot: () => value,
+      subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+      update() { for (const fn of listeners) fn() },
+    }
+  }
+  const env = { sessionStorage: storage(), localStorage: storage() }
+  const source = await readFile(new URL('../src/tab-archive.js', import.meta.url), 'utf8')
+  const create = runInNewContext(source.replace('export function tabArchive', 'function tabArchive') + '\ntabArchive', env)
+  const managed = ['old', 'missing', 'pinned', 'busy', 'changed', 'done', 'closed']
+  const all = [...managed, 'ordinary']
+  const tabs = all.map(sessionId => ({ sessionId, kind: 'terminal', contentId: 'sidebar://terminal/' + sessionId }))
+  const inventory = store(tabs)
+  const byId = Object.fromEntries(all.map(id => [id, { running: id === 'busy' }]))
+  const sessions = store({ byId, phase: 'ready' })
+  const workspaces = store({
+    items: [{ workspaceId: 'w', sessionIds: all }], pinnedSessionIds: ['pinned'],
+    archivedSessionIds: ['done'], phase: 'ready',
+  })
+  const calls = []
+  const start = () => create({
+    sidebarRight: { openTabs: inventory }, sessions: { list: sessions }, workspaces: { list: workspaces },
+    uiSession: { adapter: { current: store({ key: 'ordinary' }) } },
+    uiWorkspace: { archiveSession: async (...args) => calls.push(args) },
+  }, 'dsh-terminal.managed-tabs', () => {}, () => {})
+  const flush = () => new Promise(resolve => setImmediate(resolve))
+  let plugin = start()
+  for (const id of managed) plugin.track(id)
+  plugin.dispose()
+  plugin = start()
+  await flush()
+  assert.deepEqual(calls, [])
+  tabs.splice(tabs.findIndex(t => t.sessionId === 'closed'), 1)
+  inventory.update()
+  await flush()
+  assert.deepEqual(calls, [['closed']])
+  plugin.dispose()
+  env.sessionStorage = storage()
+  sessions.getSnapshot().phase = workspaces.getSnapshot().phase = 'pending'
+  tabs.splice(tabs.findIndex(t => t.sessionId === 'missing'), 1)
+  tabs.find(t => t.sessionId === 'changed').contentId = 'different'
+  plugin = start()
+  sessions.getSnapshot().phase = 'ready'
+  sessions.update()
+  await flush()
+  assert.equal(calls.length, 1)
+  workspaces.getSnapshot().phase = 'ready'
+  workspaces.update()
+  await flush()
+  assert.deepEqual(calls, [['closed'], ['old'], ['missing']])
+  plugin.dispose()
+  byId.busy.running = false
+  workspaces.getSnapshot().pinnedSessionIds = []
+  workspaces.getSnapshot().archivedSessionIds = []
+  plugin = start()
+  await flush()
+  plugin.dispose()
+  assert.equal(calls.length, 3)
 })

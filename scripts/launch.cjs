@@ -37,10 +37,17 @@ if (verify && process.argv.includes('--connections-only')) {
     window.__ModuleLoader__.load({
       id: '${id}', meta: () => ({ stylesheets: [] }),
       factory: () => ({
-        inject: ['workspaces', 'uiWorkspace'],
+        inject: ['workspaces', 'uiWorkspace', 'sessions'],
         apply(ctx) {
           window.addSecondWorkspace = () => ctx.workspaces.create({ path: ${JSON.stringify(second)} })
           window.testArchived = () => ctx.workspaces.list.getSnapshot().archivedSessionIds
+          window.testArchive = id => ctx.uiWorkspace.archiveSession(id)
+          window.testWorkspaces = () => ctx.workspaces.list.getSnapshot().items
+          window.testFresh = async workspaceId => {
+            const session = await ctx.sessions.create({ workspaceId })
+            ctx.uiWorkspace.openSession(session)
+            return session
+          }
           window.openTestWorkspace = async () => {
             const workspace = await window.addSecondWorkspace()
             await ctx.uiWorkspace.openWorkspace(workspace.workspaceId)

@@ -36,6 +36,7 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
   const { useEffect, useRef, useState } = React
   const side = ctx.sidebarRight
   const selectedSession = () => ctx.uiSession.adapter.current.getSnapshot().key
+  let lastSelection = selectedSession()
   const kind = 'terminal-servers', id = 'dsh-terminal/' + kind
   const lifetime = new AbortController()
   let pending, timer, opening = false
@@ -50,15 +51,26 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
     timer = setTimeout(() => toast.remove(), 3400)
   }
   async function ensureSession() {
-    if (!side.mounted.getSnapshot()) {
-      const { items } = ctx.workspaces.list.getSnapshot()
-      const workspace = items.find(w => w.workspaceId === archive.lastWorkspace()) || items[0]
+    const original = selectedSession()
+    const { items, archivedSessionIds } = ctx.workspaces.list.getSnapshot()
+    let session = original
+    if (!original || archivedSessionIds.includes(original)) {
+      // Manual archive clears DSH's selection without going through tabArchive.
+      // Only recover its workspace. openWorkspace could reuse someone else's draft.
+      const workspace = items.find(w => w.sessionIds.includes(original || lastSelection))
+        || items.find(w => w.workspaceId === archive.lastWorkspace())
+        || items.find(w => w.title === 'default-workspace')
+        || items[0]
       if (!workspace) throw Error('请先打开工作区')
-      await ctx.uiWorkspace.openWorkspace(workspace.workspaceId, setPreviewSession)
-      for (let i = 0; i < 80 && !side.mounted.getSnapshot(); i++)
-        await new Promise(resolve => setTimeout(resolve, 50))
+      const { byId } = ctx.sessions.list.getSnapshot()
+      session = await ctx.sessions.create({ workspaceId: workspace.workspaceId })
+      if (lifetime.signal.aborted || selectedSession() !== original) return
+      if (!session || session === original || byId[session]) throw Error('未能创建独立会话')
+      setPreviewSession(session)
     }
-    if (!side.mounted.getSnapshot()) throw Error('工作区尚未就绪，请稍后重试')
+    if (side.mounted.getSnapshot() !== session || selectedSession() !== session)
+      await revealSession(session, lifetime.signal)
+    return session
   }
   let wideHome = true, syncLayout = () => {}
   // Keep new terminals split by default, independent of the home page and other tabs.
@@ -96,10 +108,10 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
     opening = true
     try {
       panel.reset()
-      await ensureSession()
-      if (lifetime.signal.aborted) return
+      const session = await ensureSession()
+      if (!session || lifetime.signal.aborted || selectedSession() !== session || side.mounted.getSnapshot() !== session) return
       wideHome = true
-      const existing = side.tabsIn(side.mounted.getSnapshot()).find(tab => tab.kind === kind)
+      const existing = side.tabsIn(session).find(tab => tab.kind === kind)
       if (existing) side.focus(existing.id, { reveal: true })
       else side.openTab(kind)
       syncLayout()
@@ -157,7 +169,10 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
     syncDraftRows()
   })
   const stopDraftRows = ctx.sessions.list.subscribe(syncDraftRows)
-  const stopSelection = ctx.uiSession.adapter.current.subscribe(syncDraftRows)
+  const stopSelection = ctx.uiSession.adapter.current.subscribe(() => {
+    lastSelection = selectedSession() || lastSelection
+    syncDraftRows()
+  })
   // A renderer reload loses the JS map. Match only plugin-launched terminals
   // still present in DSH's inventory, without mounting a view or replaying SSH.
   const labelsKey = 'dsh-terminal.open-labels'

@@ -17,6 +17,48 @@ module.exports = async function verifyConnections(page, root) {
   const blank = page.locator('[data-row-key^="session:"][aria-selected=true]').first()
   await blank.waitFor()
   const originalKey = await blank.getAttribute('data-row-key')
+  if (process.argv.includes('--check-archive-home')) {
+    await page.evaluate(() => window.addSecondWorkspace())
+    const target = await page.evaluate(() => window.testWorkspaces()[1].workspaceId)
+    const fresh = async () => {
+      const id = await page.evaluate(w => window.testFresh(w), target)
+      await page.locator('[data-sidebar-right-panel][data-sidebar-right-session="' + id + '"]:visible').waitFor()
+      return id
+    }
+    const draft = await fresh()
+    await page.locator('[contenteditable=true]:visible').first().fill('其他会话未发送的草稿')
+    const manual = await fresh()
+    await page.evaluate(id => window.testArchive(id), manual)
+    await page.locator('[data-sidebar-right-panel]:visible').first().waitFor({state:'hidden'})
+    const openHome = async () => {
+      await nav.locator('.dts-entry').click()
+      await home.waitFor()
+      const id = await session()
+      const owner = await page.evaluate(id => window.testWorkspaces().find(w => w.sessionIds.includes(id))?.workspaceId, id)
+      assert.equal(owner, target, '归档后应留在原工作区')
+      assert.notEqual(id, draft, '不能复用未发送的草稿')
+      assert.equal(await page.evaluate(id => window.testArchived().includes(id), id), false)
+      await page.locator('[data-row-key="session:' + id + '"]').waitFor({state:'hidden'})
+      assert.equal(await page.locator('.dts-notice').count(), 0)
+      return id
+    }
+    const next = await openHome()
+    assert.equal(await openHome(), next)
+    assert.deepEqual(await page.evaluate(() => window.testArchived()), [manual])
+    console.log('PASS · 手动归档后在原工作区打开服务器首页，不占用草稿，重复点击无新会话行')
+    await button(home, '添加服务器').click()
+    const dialog = page.locator('.dts-dialog')
+    await dialog.locator('input[name=command]').fill('ssh ops@192.0.2.22')
+    await button(dialog, '保存并连接').click()
+    await login()
+    const connected = await session()
+    await nav.locator('.dts-opened').first().hover()
+    await nav.locator('.dts-close-tab').first().click()
+    await page.waitForFunction(id => window.testArchived().includes(id), connected)
+    assert.notEqual(await openHome(), connected)
+    console.log('PASS · 自动归档后服务器首页留在原工作区，未恢复旧连接')
+    return
+  }
   await nav.locator('.dts-entry').click()
   await home.waitFor()
   await page.locator('[data-dts-server]:visible').waitFor()

@@ -390,14 +390,27 @@ window.__ModuleLoader__.load({
   function tabArchive(ctx, storageKey2, notify, release) {
     const inventory = ctx.sidebarRight.openTabs;
     const owners = /* @__PURE__ */ new Map();
+    const pending = /* @__PURE__ */ new Map();
     const work = (tab) => ["terminal", "browser", "work-browser-web"].includes(tab.kind);
     const landing = (tab) => ["guide", "terminal-servers", "work-browser-home", "work-browser-bookmarks"].includes(tab.kind);
     const tabs = (id) => inventory.getSnapshot().filter((t) => t.sessionId === id);
     const selected = () => ctx.uiSession.adapter.current.getSnapshot().key;
+    const sessions = ctx.sessions.list, workspaces = ctx.workspaces.list;
+    const ready = () => sessions.getSnapshot().phase === "ready" && workspaces.getSnapshot().phase === "ready";
     let disposed = false, lastWorkspace;
+    const restartKey = storageKey2 + ".restart.v1";
+    function read(area, key) {
+      const entries = JSON.parse(area.getItem(key) || "[]");
+      if (!Array.isArray(entries)) return [];
+      return entries.filter((row) => Array.isArray(row) && typeof row[0] === "string" && row[0] && Array.isArray(row[1]) && row[1].length && row[1].every((value) => typeof value === "string" && value));
+    }
     try {
-      for (const [id, ids] of JSON.parse(sessionStorage.getItem(storageKey2) || "[]")) {
-        if (Array.isArray(ids) && tabs(id).some((t) => work(t) && ids.includes(t.contentId))) owners.set(id, ids);
+      const live = new Map(read(sessionStorage, storageKey2));
+      for (const [id, ids] of live) {
+        if (tabs(id).some((t) => work(t) && ids.includes(t.contentId))) owners.set(id, ids);
+      }
+      for (const [id, ids] of read(localStorage, restartKey)) {
+        if (!live.has(id)) pending.set(id, ids);
       }
     } catch {
     }
@@ -405,34 +418,58 @@ window.__ModuleLoader__.load({
       try {
         if (owners.size) sessionStorage.setItem(storageKey2, JSON.stringify([...owners]));
         else sessionStorage.removeItem(storageKey2);
+        if (owners.size || pending.size)
+          localStorage.setItem(restartKey, JSON.stringify([...pending, ...owners]));
+        else localStorage.removeItem(restartKey);
       } catch {
       }
     }
     function track(id) {
       const ids = tabs(id).filter(work).map((t) => t.contentId);
       if (ids.length) {
+        pending.delete(id);
         owners.set(id, ids);
         save();
       }
     }
-    async function finish(id) {
-      await Promise.resolve();
+    const queue = /* @__PURE__ */ Symbol.for("dsh.managed-tabs.archive-queue.v1");
+    function enqueue(id, previous) {
+      const run = () => finish(id, previous);
+      globalThis[queue] = (globalThis[queue] || Promise.resolve()).then(run, run);
+    }
+    async function finish(id, previous) {
       if (disposed || owners.has(id)) return;
+      if (previous) {
+        if (pending.get(id) !== previous || !ready()) return;
+        pending.delete(id);
+        save();
+      }
       try {
-        if (tabs(id).some((t) => !landing(t))) return;
-        const { items, archivedSessionIds, pinnedSessionIds } = ctx.workspaces.list.getSnapshot();
+        if (tabs(id).some((t) => !landing(t) && !(work(t) && previous?.includes(t.contentId)))) return;
+        const { items, archivedSessionIds, pinnedSessionIds } = workspaces.getSnapshot();
         const workspace = items.find((w) => w.sessionIds.includes(id));
-        const session = ctx.sessions.list.getSnapshot().byId[id];
+        const session = sessions.getSnapshot().byId[id];
         if (!workspace || !session || archivedSessionIds.includes(id) || pinnedSessionIds.includes(id)) return;
         if (session.running) return notify("AI \u4ECD\u5728\u8FD0\u884C\uFF0C\u5DF2\u4FDD\u7559\u4F1A\u8BDD");
         if (selected() === id) lastWorkspace = workspace.workspaceId;
         await ctx.uiWorkspace.archiveSession(id);
       } catch {
-        if (!disposed) notify("\u6807\u7B7E\u5DF2\u5173\u95ED\uFF0C\u4F1A\u8BDD\u672A\u80FD\u81EA\u52A8\u5F52\u6863\uFF0C\u8BF7\u7A0D\u540E\u624B\u52A8\u5F52\u6863");
+        if (!disposed) notify("\u4F1A\u8BDD\u672A\u80FD\u81EA\u52A8\u5F52\u6863\uFF0C\u8BF7\u7A0D\u540E\u624B\u52A8\u5F52\u6863");
       } finally {
         if (!disposed && !owners.has(id)) release(id);
       }
     }
+    const stops = [];
+    function recover() {
+      if (disposed || !ready()) return;
+      for (const stop2 of stops.splice(0)) stop2();
+      for (const [id, ids] of pending) enqueue(id, ids);
+    }
+    if (pending.size) {
+      stops.push(sessions.subscribe(recover), workspaces.subscribe(recover));
+      recover();
+    }
+    save();
     const stop = inventory.subscribe(() => {
       let changed = false;
       for (const [id, previous] of owners) {
@@ -442,7 +479,7 @@ window.__ModuleLoader__.load({
         if (ids.length) owners.set(id, ids);
         else {
           owners.delete(id);
-          void finish(id);
+          enqueue(id);
         }
       }
       if (changed) save();
@@ -454,6 +491,7 @@ window.__ModuleLoader__.load({
       dispose() {
         disposed = true;
         stop();
+        for (const unsubscribe of stops) unsubscribe();
       }
     };
   }
@@ -884,6 +922,7 @@ window.__ModuleLoader__.load({
     const { useEffect, useRef, useState } = React;
     const side = ctx.sidebarRight;
     const selectedSession = () => ctx.uiSession.adapter.current.getSnapshot().key;
+    let lastSelection = selectedSession();
     const kind = "terminal-servers", id = "dsh-terminal/" + kind;
     const lifetime = new AbortController();
     let pending, timer, opening = false;
@@ -898,15 +937,21 @@ window.__ModuleLoader__.load({
       timer = setTimeout(() => toast.remove(), 3400);
     }
     async function ensureSession() {
-      if (!side.mounted.getSnapshot()) {
-        const { items } = ctx.workspaces.list.getSnapshot();
-        const workspace = items.find((w) => w.workspaceId === archive.lastWorkspace()) || items[0];
+      const original = selectedSession();
+      const { items, archivedSessionIds } = ctx.workspaces.list.getSnapshot();
+      let session = original;
+      if (!original || archivedSessionIds.includes(original)) {
+        const workspace = items.find((w) => w.sessionIds.includes(original || lastSelection)) || items.find((w) => w.workspaceId === archive.lastWorkspace()) || items.find((w) => w.title === "default-workspace") || items[0];
         if (!workspace) throw Error("\u8BF7\u5148\u6253\u5F00\u5DE5\u4F5C\u533A");
-        await ctx.uiWorkspace.openWorkspace(workspace.workspaceId, setPreviewSession);
-        for (let i = 0; i < 80 && !side.mounted.getSnapshot(); i++)
-          await new Promise((resolve) => setTimeout(resolve, 50));
+        const { byId } = ctx.sessions.list.getSnapshot();
+        session = await ctx.sessions.create({ workspaceId: workspace.workspaceId });
+        if (lifetime.signal.aborted || selectedSession() !== original) return;
+        if (!session || session === original || byId[session]) throw Error("\u672A\u80FD\u521B\u5EFA\u72EC\u7ACB\u4F1A\u8BDD");
+        setPreviewSession(session);
       }
-      if (!side.mounted.getSnapshot()) throw Error("\u5DE5\u4F5C\u533A\u5C1A\u672A\u5C31\u7EEA\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+      if (side.mounted.getSnapshot() !== session || selectedSession() !== session)
+        await revealSession(session, lifetime.signal);
+      return session;
     }
     let wideHome = true, syncLayout = () => {
     };
@@ -942,10 +987,10 @@ window.__ModuleLoader__.load({
       opening = true;
       try {
         panel.reset();
-        await ensureSession();
-        if (lifetime.signal.aborted) return;
+        const session = await ensureSession();
+        if (!session || lifetime.signal.aborted || selectedSession() !== session || side.mounted.getSnapshot() !== session) return;
         wideHome = true;
-        const existing = side.tabsIn(side.mounted.getSnapshot()).find((tab) => tab.kind === kind);
+        const existing = side.tabsIn(session).find((tab) => tab.kind === kind);
         if (existing) side.focus(existing.id, { reveal: true });
         else side.openTab(kind);
         syncLayout();
@@ -999,7 +1044,10 @@ window.__ModuleLoader__.load({
       syncDraftRows();
     });
     const stopDraftRows = ctx.sessions.list.subscribe(syncDraftRows);
-    const stopSelection = ctx.uiSession.adapter.current.subscribe(syncDraftRows);
+    const stopSelection = ctx.uiSession.adapter.current.subscribe(() => {
+      lastSelection = selectedSession() || lastSelection;
+      syncDraftRows();
+    });
     const labelsKey = "dsh-terminal.open-labels";
     function saveLabels() {
       try {
