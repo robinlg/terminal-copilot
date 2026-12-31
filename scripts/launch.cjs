@@ -55,13 +55,15 @@ if (verify && process.argv.includes('--connections-only')) {
 const browserData = path.join(root, 'browser-data')
 if (verify && process.argv.includes('--with-browser')) {
   const browser = 'dsh-work-browser'
-  const folder = path.resolve(pluginRoot, '..', browser)
+  const browserRepo = path.resolve(pluginRoot, '..', 'dsh-plugin-dev-browser')
+  const folder = fs.existsSync(browserRepo) ? browserRepo : path.resolve(pluginRoot, '..', browser)
   fs.symlinkSync(folder, path.join(profile, 'node_modules', browser))
   dependencies[browser] = 'link:' + folder
   bundles.splice(-1, 0, browser)
   if (process.argv.includes('--with-devtool')) {
     const dev = 'dsh-web-devtool'
-    const devDir = path.resolve(pluginRoot, '..', dev)
+    const devRepo = path.resolve(pluginRoot, '..', 'dsh-plugin-web-devtools')
+    const devDir = fs.existsSync(devRepo) ? devRepo : path.resolve(pluginRoot, '..', dev)
     fs.symlinkSync(devDir, path.join(profile, 'node_modules', dev))
     dependencies[dev] = 'link:' + devDir
     bundles.splice(-1, 0, dev)

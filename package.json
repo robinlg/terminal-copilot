@@ -1,10 +1,11 @@
 {
   "name": "dsh-terminal",
+  "npmPackageName": "dsh-plugin-ssh-terminal",
   "version": "0.22.1",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/robinlg/dsh-terminal.git"
+    "url": "git+https://github.com/robinlg/dsh-plugin-ssh-terminal.git"
   },
   "description": "通过 SSH 连接常用服务器，在终端中搜索日志。选中内容即可预览 JSON、SQL 或 YAML，也可将原文引用到会话中。",
   "type": "module",

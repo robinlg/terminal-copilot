@@ -8,13 +8,17 @@
 
 ## 安装
 
+在 DSH 的 **插件 → 添加插件** 中选择 **npm 官方源**，输入 `dsh-plugin-ssh-terminal` 安装。已有本地或 GitHub 版本时，请先停用旧版，只启用一个来源。
+
+### 通过 GitHub 安装
+
 已在 macOS 和 DeepSeek Harness `0.4.0-rc.2` 上验证。仓库包含构建好的 `dist/client.js`，直接安装无需先构建。
 
 1. 在 DSH 打开 **插件 → 添加插件**。如果出现添加方式菜单，选择 **安装第三方插件**。
 2. 在顶部输入框中粘贴以下仓库地址，**安装源** 保持默认。
 
    ```text
-   https://github.com/robinlg/dsh-terminal
+   https://github.com/robinlg/dsh-plugin-ssh-terminal
    ```
 
 3. 点击 **安装**，按 DSH 提示启用或重启。点击左栏 **服务器** 打开首页。
@@ -22,7 +26,7 @@
 如果无法连接 GitHub，可以下载仓库 ZIP 并解压，在同一输入框填入包含 `package.json` 的插件目录的绝对路径。使用本地目录安装时，请保留该目录。
 
 > [!NOTE]
-> 插件名已改为 `dsh-terminal`。从 `dsh-terminal-quote` 升级时请先停用旧插件，再启用新版。原有服务器列表和预览配色会继续使用。
+> 本地及 GitHub 版本沿用 `dsh-terminal`。从 `dsh-terminal-quote` 升级时请先停用旧插件，再启用新版。原有服务器列表和预览配色会继续使用。
 
 ## 连接服务器
 
@@ -131,7 +135,7 @@ npm test
 
 - `npm start` 使用临时 DSH 配置试用插件。终端仍可操作本机文件。
 - `npm run test:desktop` 使用 Playwright 和模拟 SSH 验证桌面交互。可追加 `-- --find-only` 或 `-- --connections-only`。用 `-- --connections-only --check-picker` 验证引用后切换工作区。
-- `npm run test:desktop -- --with-browser --with-devtool` 联调同级目录的 `dsh-work-browser` 和 `dsh-web-devtool`，需先准备浏览器运行环境。
+- `npm run test:desktop -- --with-browser --with-devtool` 联调同级目录的 `dsh-plugin-dev-browser` 和 `dsh-plugin-web-devtools`，需先准备浏览器运行环境。
 
 终端查找和选区依赖当前 DSH 的 xterm 组件结构，升级宿主后建议重跑[桌面测试](tests/verify.cjs)。
 
