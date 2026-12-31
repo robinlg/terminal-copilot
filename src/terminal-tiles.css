@@ -1,0 +1,53 @@
+/* Use DSH's native tab bodies and keep the normal toolbar across the top. */
+[data-dts-layout] { position: relative; }
+[data-dockkit-strip]:has([data-dts-server]) > [data-dockkit-split-control],
+[data-dts-layout] [data-dockkit-split-control],
+[data-dts-tile="off"],
+[data-dts-tile="extra"] > :first-child,
+[data-dts-tile="extra"] > [data-dockkit-float-resize] { display: none !important; }
+[data-dts-layout] > [data-dockkit-host="float"]:has(> [data-dts-tile="extra"]) { z-index: 11; }
+[data-dts-tile="root"] > [data-dockkit-pane-body], [data-dts-tile="extra"] {
+  position: absolute !important; box-sizing: border-box;
+  left: var(--dts-x) !important; top: var(--dts-y) !important;
+  width: var(--dts-w) !important; height: var(--dts-h) !important;
+  background: var(--dsw-alias-bg-base, Canvas) !important;
+  border-radius: 0 !important; box-shadow: none !important;
+}
+.dts-tiles {
+  position: absolute; inset: 0; pointer-events: none; z-index: 14; user-select: none;
+  -webkit-app-region: no-drag; overflow: hidden;
+}
+.dts-tile-bar, .dts-tile-line {
+  position: absolute; pointer-events: auto; touch-action: none; -webkit-app-region: no-drag;
+}
+.dts-tile-bar {
+  display: flex; align-items: center; padding: 0 7px 0 3px;
+  color: var(--muted); background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border-block: 1px solid var(--line); overflow: hidden;
+}
+.dts-tile-bar[data-current] { color: var(--blue); background: var(--tint); }
+.dts .dts-tile-bar button { border-radius: 5px; height: 21px; min-height: 0; font-size: 12px; padding: 0 5px; }
+.dts .dts-tile-bar .dts-tile-grip {
+  flex: 1; justify-content: flex-start; gap: 7px; font-weight: 500; touch-action: none;
+  cursor: grab; height: 100%; background: transparent;
+}
+.dts-tile-grip:before {
+  content: ''; width: 8px; height: 12px; opacity: .65; flex: none;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.2px) 0 0 / 4px 4px;
+}
+.dts .dts-tile-grip:active { cursor: grabbing; }
+.dts-tile-grip span { text-overflow: ellipsis; overflow: hidden; }
+.dts .dts-tile-bar .dts-tile-close { font-size: 17px; width: 21px; flex: none; }
+.dts-tile-line { display: grid; place-items: center; cursor: col-resize; }
+.dts-tile-line[data-axis=y] { cursor: row-resize; }
+.dts-tile-line:before { content: ''; width: 1px; height: 100%; background: var(--line); }
+.dts-tile-line[data-axis=y]:before { width: 100%; height: 1px; }
+.dts-tile-line:is(:hover,:active):before { background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.dts-tile-drop:not([hidden]) {
+  position: absolute; display: grid; place-items: center; z-index: 2;
+  color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent);
+  border: 2px solid var(--blue); border-radius: 7px; font-weight: 600; backdrop-filter: blur(3px);
+}
+.dts.dts-edges { display:flex; gap: 3px; padding: 3px; background: var(--tint); border-radius: 8px; }
+.dts.dts-edges button { flex: 1; min-height: 26px; padding: 3px 8px; font-size: 12px; border-radius: 6px; }
+.dts.dts-edges button[aria-pressed=true] { background: var(--panel); color: var(--blue); box-shadow: 0 1px 4px #10182720; }

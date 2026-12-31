@@ -1,0 +1,294 @@
+/* Match the work browser's title, search field and responsive header.
+ * Keep these styles and illustrations local so either plugin works alone. */
+.dts-home {
+  --dts-bg: var(--dsw-alias-bg-base, light-dark(white, #1d2029));
+  --dts-line: var(--dsw-alias-border-l2, #8095ba38);
+  --dts-blue: light-dark(#1a5ac2, #98bfff);
+  --dts-muted: var(--muted);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  overflow: auto;
+  container-type: inline-size;
+  background: var(--dts-bg);
+}
+.dts-home h1, .dts-picker h2 {
+  margin: 0;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.dts-home h1 { font-size: 23px; letter-spacing: -0.5px; }
+.dts-picker h2 { font-size: 14px; }
+.dts-front {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  --dts-gutter: max(6%, (100% - 850px)/2);
+  min-height: 0;
+}
+/* Scroll the content only. The switch and picker stay inside the active pane. */
+.dts-home-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  isolation: isolate;
+  padding: 0 var(--dts-gutter) 72px;
+  scroll-padding-bottom: 72px;
+  scrollbar-gutter: stable both-edges;
+}
+.dts-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 280px;
+  pointer-events: none;
+  z-index: -1;
+  mask-image: linear-gradient(#000 23%, #0009 54%, transparent);
+}
+.dts-sky, .dts-thumb {
+  overflow: hidden;
+  isolation: isolate;
+}
+.dts-sky::before, .dts-thumb::before,
+.dts-sky::after, .dts-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+}
+.dts-front[data-background='air'] .dts-sky::before,
+[data-choice='air'] .dts-thumb::before {
+  background-image: url("./backgrounds/clouds.svg");
+}
+[data-background='air'] .dts-sky::after, [data-choice='air'] .dts-thumb::after {
+  inset: 6px calc(var(--dts-gutter) + 36px) auto auto;
+  width: min(47%, 334px);
+  aspect-ratio: 366/124;
+  background-image: url("./backgrounds/plane.svg");
+}
+[data-background='lake'] .dts-sky, [data-choice='lake'] .dts-thumb {
+  background: linear-gradient(light-dark(#d6eaff, #152b49), light-dark(#eef7ff, #1d3651));
+}
+[data-background='lake'] .dts-sky::before, [data-choice='lake'] .dts-thumb::before {
+  inset: 21% auto auto min(71%, 100% - var(--dts-gutter) - 105px);
+  width: clamp(30px, 9%, 52px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  corner-shape: round;
+  background: #f2bb5f99;
+}
+[data-background='lake'] .dts-sky::after, [data-choice='lake'] .dts-thumb::after {
+  background-image: url("./backgrounds/lake.svg");
+  height: 84%;
+  mask-image: linear-gradient(#000 68%, transparent);
+}
+[data-background='warm'] .dts-sky::before, [data-choice='warm'] .dts-thumb::before {
+  background-image: url("./backgrounds/window.svg");
+}
+[data-background='air'] .dts-sky::before, [data-background='warm'] .dts-sky::before {
+  background-color: light-dark(transparent, #0009);
+  background-blend-mode: multiply;
+}
+[data-background='orbit'] .dts-sky {
+  mask-image: linear-gradient(#000 24%, #0006 49%, #0001 78%, transparent);
+}
+[data-background='orbit'] .dts-sky::before, [data-choice='orbit'] .dts-thumb::before {
+  background-image: url("./backgrounds/space.svg");
+}
+[data-background='orbit'] .dts-sky::after, [data-choice='orbit'] .dts-thumb::after {
+  inset: 2px calc(var(--dts-gutter) + 39px) auto auto;
+  width: min(33%, 188px);
+  aspect-ratio: 2;
+  background-image: url("./backgrounds/planet.svg");
+}
+[data-background='orbit'] .dts-mast h1 {
+  color: white;
+  text-shadow: 0 1px 8px #19275640;
+}
+.dts-front .dts-switch {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  font: 12px/18px system-ui;
+  border: 1px solid var(--dts-line);
+  border-radius: 18px;
+  color: var(--dts-muted);
+  background: var(--dts-bg);
+  box-shadow: 0 3px 12px light-dark(#223c6521, #090c1652);
+}
+.dts-switch svg { width: 16px; height: 16px; }
+.dts-front .dts-switch:is(:hover, [aria-expanded='true']) {
+  color: var(--dts-blue);
+  border-color: currentColor;
+}
+.dts-picker {
+  position: absolute;
+  right: 18px;
+  bottom: 62px;
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--dts-bg);
+  border: 1px solid var(--dts-line);
+  border-radius: 16px;
+  padding: 10px 16px 12px;
+  width: min(316px, 100% - 36px);
+  box-shadow: 0 12px 42px #102b502b, 0 2px 5px #102b500c;
+}
+.dts-picker .dts-icon {
+  width: 28px; min-height: 28px; padding: 0;
+  color: var(--dts-muted);
+  margin-right: -7px;
+}
+.dts-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 14px;
+  margin-top: 10px;
+}
+.dts-choices button {
+  gap: 7px; min-height: 29px;
+  position: relative;
+  padding: 0;
+  flex-direction: column;
+  font-size: 12px;
+}
+.dts-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.05;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--dts-line);
+}
+.dts-choices [data-choice='air'] .dts-thumb::after {
+  width: 85%;
+  inset: 11% 4% auto auto;
+}
+.dts-choices [data-choice='orbit'] .dts-thumb::after {
+  width: 69%;
+  inset: 15% 14% auto auto;
+}
+.dts-choices [data-choice='lake'] .dts-thumb::before {
+  width: 12%;
+  top: 25%;
+  left: 71%;
+}
+.dts-choices [data-choice='lake'] .dts-thumb::after {
+  height: 100%;
+  mask-image: none;
+}
+.dts-choices [data-choice='blank'] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 6px;
+  gap: 12px;
+}
+[data-choice='blank'] .dts-thumb {
+  width: 36px;
+  height: 23px;
+  border-radius: 5px;
+  background: var(--dts-bg);
+}
+.dts-choices button:is(:hover, [aria-pressed='true']) {
+  background: none;
+  color: var(--dts-blue);
+}
+.dts-choices button:hover .dts-thumb {
+  box-shadow: 0 0 0 2px var(--dts-bg), 0 0 0 3px var(--dts-blue);
+}
+.dts-choices button[aria-pressed='true'] .dts-thumb {
+  box-shadow: 0 0 0 2px var(--dts-bg), 0 0 0 4px var(--dts-blue);
+}
+.dts-choices [aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  bottom: 30px;
+  right: 5px;
+  background: #205cdf;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 1px white;
+}
+.dts-choices [data-choice='blank']::after {
+  bottom: 9px;
+}
+.dts-hero {
+  padding: 44px 0 28px;
+}
+.dts-search {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 13px;
+  background: var(--dts-bg);
+  border: 1px solid var(--dts-line);
+  height: 50px;
+  padding: 5px 9px 5px 15px;
+  box-shadow: 0 5px 23px #1d48741a;
+}
+.dts-search:focus-within {
+  box-shadow: 0 0 0 2px var(--dts-blue);
+}
+.dts-search input {
+  padding: 1px 2px;
+  flex: 1;
+  font: 14px system-ui;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.dts-search .dts-go {
+  min-height: 31px;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+}
+.dts-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@container (max-width:555px) {
+  .dts-hero {
+    padding: 26px 0 16px;
+  }
+  .dts-front {
+    --dts-gutter: 5%;
+  }
+  .dts-sky {
+    height: 240px;
+  }
+  [data-background='air'] .dts-sky::after {
+    width: 51%;
+    top: 10px;
+  }
+  [data-background='orbit'] .dts-sky::after {
+    top: 6px;
+  }
+}
+@container (max-width:380px) {
+  [data-background='air'] .dts-sky::after {
+    mask-image: linear-gradient(to right, transparent 16%, black 34%);
+  }
+  [data-background='orbit'] .dts-sky::before {
+    background-position: left top;
+    background-size: 130% 100%;
+  }
+}
+
+.dts-hero svg { width: 16px; height: 16px; }

@@ -1,0 +1,101 @@
+.dtq-preview [hidden] { display: none; }
+.dtq-preview .dtq-format {
+  appearance: base-select;
+  width: 108px;
+  align-items: center;
+  padding: 5px 10px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.dtq-format::picker(select) { min-width: 132px; }
+.dtq-preview .dtq-format:hover { border-color: var(--blue); }
+.dtq-preview .dtq-header { flex-wrap: wrap; }
+.dtq-summary { flex: 1; }
+.dtq-code::highlight(dtq-sql-string) { color: var(--warn); }
+.dtq-elapsed { color: var(--muted); white-space: nowrap; }
+.dtq-level[data-level="慢查询"], .dtq-level[data-level="慢查询"] + .dtq-elapsed { color: var(--warn); }
+.dtq-level[data-level="慢查询"] { background: var(--warn-bg); }
+.dtq-level[data-level="语法错误"], .dtq-problem, .dtq-invalid { color: var(--error); background: var(--error-bg); }
+.dtq-structured .dtq-sql:not([hidden]) {
+  border-left: 3px solid var(--blue);
+  border-radius: 0 9px 9px 0;
+  background: var(--panel);
+  margin: 0 4px 13px 28px;
+  padding: 8px 15px 12px;
+}
+.dtq-sql-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dtq-heading { display: flex; align-items: center; gap: 8px; padding-right: 6px; }
+.dtq-heading .dtq-fold { min-width: 0; flex: 1; }
+.dtq-preview .dtq-copy {
+  flex: none;
+  min-width: 78px;
+  white-space: nowrap;
+  user-select: none;
+  font: 12px/18px system-ui;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+}
+.dtq-manual-copy {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.dtq-args { display: block; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); color: var(--number); }
+.dtq-structured .dtq-lines:not([hidden]) { padding-left: 0; }
+.dtq-line { display: flex; min-height: 1.65em; }
+.dtq-line:hover { background: var(--hover); }
+.dtq-gutter {
+  width: 8ch;
+  flex: none;
+  display: flex;
+  gap: 3px;
+  align-items: flex-start;
+  color: var(--muted);
+  user-select: none;
+}
+.dtq-gutter::before { content: attr(data-number); width: 5ch; text-align: right; font-size: 12px; line-height: 23px; }
+.dtq-preview .dtq-branch { width: 21px; height: 23px; display: grid; place-items: center; padding: 0; }
+.dtq-line-text {
+  min-width: 0;
+  flex: 1;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 2ch) 0 0 / var(--indent) 100% no-repeat;
+}
+.dtq-line:has([aria-expanded=false]) .dtq-line-text::after {
+  content: ' …';
+  color: var(--blue);
+}
+.dtq-problem { display: block; padding: 2px 8px 4px 8ch; font-size: 12px; }
+@media (max-width: 725px) {
+  .dtq-tabs { order: 1; flex-basis: 100%; }
+  .dtq-tabs button { flex: 1; }
+  .dtq-structured .dtq-sql:not([hidden]) { margin-left: 4px; padding-inline: 9px; }
+}
+.dtq-preview .dtq-gap {
+  color: var(--muted);
+  padding-block: 5px;
+  white-space: nowrap;
+}
+.dtq-gap .dtq-summary, .dtq-gap + .dtq-body { font-size: 12px; color: var(--muted); }
+.dtq-gap-count { flex: none; font: 12px/20px system-ui; }
+.dtq-gap-count::before { content: '已忽略 '; }
+.dtq-gap[aria-expanded=true] .dtq-summary { visibility: hidden; }
+.dtq-gap[aria-expanded=true] .dtq-gap-count::before { content: '收起 '; }

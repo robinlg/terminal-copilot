@@ -1,0 +1,55 @@
+{
+  "name": "dsh-terminal",
+  "version": "0.22.1",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robinlg/dsh-terminal.git"
+  },
+  "description": "通过 SSH 连接常用服务器，在终端中搜索日志。选中内容即可预览 JSON、SQL 或 YAML，也可将原文引用到会话中。",
+  "type": "module",
+  "main": "./src/host/index.js",
+  "exports": {
+    ".": "./src/host/index.js",
+    "./client": "./dist/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-api-terminal-controller",
+        "@deepseek-ai/dsh-client-ui-sidebar-terminal"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "0.4.0-rc.2"
+  },
+  "scripts": {
+    "start": "node scripts/launch.cjs",
+    "test:desktop": "node scripts/launch.cjs --verify",
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/checks.mjs",
+    "pretest:desktop": "node scripts/build.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.58.2",
+    "sql-formatter": "15.10.1",
+    "yaml": "2.9.1"
+  }
+}

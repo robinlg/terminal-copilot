@@ -1,0 +1,83 @@
+[data-sidebar-terminal] > :has(> .dtq-find) { position: relative; }
+.dtq-find-marks {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dtq-find {
+  --line: var(--dsw-alias-border-l3, #8884);
+  --muted: var(--dsw-alias-label-secondary, GrayText);
+  --blue: light-dark(#245ec9, #90b7ff);
+  --tint: color-mix(in srgb, var(--blue) 11%, transparent);
+  position: absolute;
+  z-index: 10;
+  top: 8px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: min(382px, calc(100% - 32px));
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--dsw-elevation-panel, 0 4px 20px #15234824);
+  color: var(--dsw-alias-label-primary, CanvasText);
+  background: var(--dsw-alias-button-floating-fill, Canvas);
+  font: 13px/18px system-ui, sans-serif;
+  -webkit-app-region: no-drag;
+}
+.dtq-find.dtq-find-low { top: auto; bottom: 8px; }
+.dtq-find, .dtq-find * { box-sizing: border-box; }
+.dtq-find-box {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 3px 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.dtq-find-box:focus-within { border-color: var(--blue); box-shadow: 0 0 0 2px var(--tint); }
+.dtq-find input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  outline: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+}
+.dtq-find svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.dtq-find output, .dtq-find-box > svg { color: var(--muted); }
+.dtq-find output { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 6px; }
+.dtq-find button:not([hidden]) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 26px;
+  width: 26px;
+  border-radius: 6px;
+  padding: 0;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  color: var(--muted);
+}
+.dtq-find button:disabled { cursor: default; opacity: .4; }
+.dtq-find button:enabled:hover, .dtq-find button[aria-pressed=true] { color: var(--blue); background: var(--tint); }
+.dtq-find button:focus-visible { outline: 2px solid var(--blue); }
