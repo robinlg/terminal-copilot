@@ -56,7 +56,7 @@ function unwrap(input) {
 
 // Validate with JSON.parse but format the source tokens. A stringify round trip
 // would change 64-bit business IDs, decimal amounts, key order and duplicate keys.
-export function formatLog(source, skipLine, focused = false) {
+export function formatLog(source, skipLine, focused = false, maxFoldDepth = 64) {
   const raw = message => ({ text: source, count: 0, message, colors: [] })
   if (source.length > 2_000_000) return raw('选区过大，已显示原文')
   const input = unwrap(source.trim())
@@ -101,8 +101,8 @@ export function formatLog(source, skipLine, focused = false) {
         depth++
       } else if (closing) {
         const first = starts.pop()
-        // Keep pathological nesting from creating an unbounded DOM tree.
-        if (row > first && depth < 64) foldEnds[first] = row
+        // The HTML renderer needs a depth limit. Native editors use flat ranges.
+        if (row > first && depth < maxFoldDepth) foldEnds[first] = row
       }
       if (token.startsWith('"')) {
         const key = /^\s*:/.test(json.slice(match.index + token.length))

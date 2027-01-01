@@ -2,8 +2,8 @@ import { mkdir, readFile, rename, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { randomUUID } from 'node:crypto'
-import backgrounds from '../backgrounds.json' with { type: 'json' }
-import { serverFields } from '../servers.js'
+import backgrounds from '../client/backgrounds.json' with { type: 'json' }
+import { serverFields } from '../../../packages/core/ssh.js'
 
 export const inject = ['connection']
 
@@ -14,24 +14,25 @@ function sidebarOrder(items, previous) {
   return [...kept, ...visible]
 }
 
-export function createServerBook(dir, legacyDir) {
+export function createServerBook(dir, ...legacyDirs) {
   const file = join(dir, 'servers.json')
+  const files = [file, ...legacyDirs.map(path => join(path, 'servers.json'))]
   let queue = Promise.resolve()
-  async function run({ op, id, data, revision }) {
-    let book
-    try {
-      // Existing installations keep their original file untouched. The first
-      // edit writes the complete book to the new location using the usual lock.
-      const text = await readFile(file, 'utf8').catch(error => {
-        if (!legacyDir || error.code !== 'ENOENT') throw error
-        return readFile(join(legacyDir, 'servers.json'), 'utf8')
-      })
-      book = JSON.parse(text)
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw Error('无法读取服务器列表，请检查本机配置')
-      book = { revision: 0, items: [] }
+  async function readBook() {
+    // Only fall back when a file is missing. An unreadable book must not be
+    // overwritten with stale data. The first edit writes to the new path.
+    for (const path of files) {
+      try {
+        return JSON.parse(await readFile(path, 'utf8'))
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw Error('无法读取服务器列表，请检查本机配置')
+      }
     }
-    if (!Number.isSafeInteger(book.revision) || !Array.isArray(book.items)) throw Error('服务器列表格式有误')
+    return { revision: 0, items: [] }
+  }
+  async function run({ op, id, data, revision }) {
+    const book = await readBook()
+    if (!Number.isSafeInteger(book?.revision) || !Array.isArray(book.items)) throw Error('服务器列表格式有误')
     const items = book.items.map(item => ({ id: item.id, ...serverFields(item) }))
     let background = Object.hasOwn(backgrounds, book.background) ? book.background : 'air'
     const pins = sidebarOrder(items, book.pins)
@@ -74,9 +75,9 @@ export function createServerBook(dir, legacyDir) {
 
 export function apply(ctx) {
   const home = process.env.DSH_HOME || join(homedir(), '.dsh')
-  const book = createServerBook(join(home, 'dsh-terminal'), join(home, 'dsh-terminal-quote'))
+  const book = createServerBook(join(home, 'terminal-copilot'), join(home, 'dsh-terminal'), join(home, 'dsh-terminal-quote'))
   ctx.effect(() => ctx.connection.fetch.register({
-    path: '/api/dsh-terminal/servers', methods: ['POST'], requestBody: 'buffered',
+    path: '/api/terminal-copilot/servers', methods: ['POST'], requestBody: 'buffered',
     async fetch(req) {
       const reply = data => Response.json(data, { headers: { 'Cache-Control': 'no-store' } })
       try {

@@ -1,0 +1,24 @@
+{
+  "scopeName": "text.terminal-copilot",
+  "patterns": [
+    {
+      "begin": "^JSON +[0-9]+ 行$",
+      "beginCaptures": { "0": { "name": "entity.name.section" } },
+      "end": "^(?=(JSON|SQL|YAML|日志) +[0-9]+ 行$)",
+      "patterns": [{ "include": "source.json.comments" }]
+    },
+    {
+      "begin": "^SQL +[0-9]+ 行$",
+      "beginCaptures": { "0": { "name": "entity.name.section" } },
+      "end": "^(?=(JSON|SQL|YAML|日志) +[0-9]+ 行$)",
+      "patterns": [{ "include": "source.sql" }]
+    },
+    {
+      "begin": "^YAML +[0-9]+ 行$",
+      "beginCaptures": { "0": { "name": "entity.name.section" } },
+      "end": "^(?=(JSON|SQL|YAML|日志) +[0-9]+ 行$)",
+      "patterns": [{ "include": "source.yaml" }]
+    },
+    { "match": "^日志 +[0-9]+ 行$", "name": "entity.name.section" }
+  ]
+}

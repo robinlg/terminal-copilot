@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict')
 
 module.exports = async function verifyPluginSettings(page, root) {
-  const plugins = [['dsh-terminal', '服务器', '.dts-nav']]
-  if (process.argv.includes('--with-browser')) plugins.push(['dsh-work-browser', '开发者浏览器', '.wb-nav'])
+  const plugins = [['terminal-copilot', '服务器', '.dts-nav']]
+  if (process.argv.includes('--with-browser')) plugins.push(['work-browser', '开发者浏览器', '.wb-nav'])
   const button = (where, name) => where.getByRole('button', { name, exact: true })
   const settings = page.locator('[data-shortcut-modal="settings"]')
   async function openSettings() {

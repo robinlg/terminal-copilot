@@ -61,19 +61,14 @@ if (verify && process.argv.includes('--connections-only')) {
 }
 const browserData = path.join(root, 'browser-data')
 if (verify && process.argv.includes('--with-browser')) {
-  const browser = 'dsh-work-browser'
-  const browserRepo = path.resolve(pluginRoot, '..', 'dsh-plugin-dev-browser')
-  const folder = fs.existsSync(browserRepo) ? browserRepo : path.resolve(pluginRoot, '..', browser)
-  fs.symlinkSync(folder, path.join(profile, 'node_modules', browser))
-  dependencies[browser] = 'link:' + folder
-  bundles.splice(-1, 0, browser)
-  if (process.argv.includes('--with-devtool')) {
-    const dev = 'dsh-web-devtool'
-    const devRepo = path.resolve(pluginRoot, '..', 'dsh-plugin-web-devtools')
-    const devDir = fs.existsSync(devRepo) ? devRepo : path.resolve(pluginRoot, '..', dev)
-    fs.symlinkSync(devDir, path.join(profile, 'node_modules', dev))
-    dependencies[dev] = 'link:' + devDir
-    bundles.splice(-1, 0, dev)
+  const siblings = ['work-browser']
+  if (process.argv.includes('--with-devtool')) siblings.push('devtools-copilot')
+  for (const id of siblings) {
+    const folder = path.resolve(pluginRoot, '..', id)
+    if (!fs.existsSync(path.join(folder, 'dist/client.js'))) throw Error('请在同级目录构建 ' + id)
+    fs.symlinkSync(folder, path.join(profile, 'node_modules', id))
+    dependencies[id] = 'link:' + folder
+    bundles.splice(-1, 0, id)
   }
   fs.mkdirSync(browserData)
   fs.writeFileSync(path.join(browserData, 'bookmarks.json'), JSON.stringify({
@@ -98,11 +93,11 @@ const child = spawn(app, flags, {
     DSH_HOME: dsh, DSH_DESKTOP_UPDATE_JOURNAL_DIR: path.join(root, 'updates') },
   cwd: home, stdio: ['ignore', log, log],
 })
-console.log('DSH 终端引用 · 临时配置', root)
+console.log('Terminal Copilot · DSH 临时配置', root)
 const stop = () => { if (child.exitCode === null && !child.killed) child.kill('SIGTERM') }
 process.once('SIGINT', stop)
 process.once('SIGTERM', stop)
-if (verify) require('../tests/verify.cjs')({ chromium, root, dir, child }).catch(error => {
+if (verify) require('../tests/dsh/verify.cjs')({ chromium, root, dir, child }).catch(error => {
   console.error(error)
   process.exitCode = 1
 }).finally(stop)

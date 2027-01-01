@@ -1,6 +1,6 @@
 import { balance, layout, leaves, move, prune, split, zone } from './tile-layout.js'
 
-const storageKey = 'dsh-terminal.tiles.v1'
+const storageKey = 'terminal-copilot.tiles.v1'
 const header = 29
 const edgeLabels = { left: '移到左侧', right: '移到右侧', top: '移到上方', bottom: '移到下方', center: '交换位置' }
 const element = (tag, name) => {

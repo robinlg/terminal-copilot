@@ -254,7 +254,7 @@ module.exports = async function verifyServers(page, root) {
   await button(dialog, '移除').click()
   await button(dialog, '确认移除').click()
   await dialog.waitFor({ state: 'detached' })
-  const file = root + '/home/.dsh/dsh-terminal/servers.json'
+  const file = root + '/home/.dsh/terminal-copilot/servers.json'
   const saved = JSON.parse(await fs.readFile(file, 'utf8'))
   assert.equal(saved.items.length, 2)
   assert(saved.items.some(item => item.name === '订单服务'))
@@ -301,7 +301,7 @@ module.exports = async function verifyServers(page, root) {
   await button(page, 'AI 会话').waitFor()
   await wait(300)
   await page.screenshot({path: root + '/terminal-chat.png'})
-  const chips = page.locator('[contenteditable=true]:visible [data-dsh-terminal-card]')
+  const chips = page.locator('[contenteditable=true]:visible [data-terminal-copilot-card]')
   async function quoteFirstWord(pattern, expected) {
     const row = page.locator('.xterm:visible .xterm-rows > div').filter({ hasText: pattern }).first()
     await row.waitFor()

@@ -96,7 +96,7 @@ module.exports = async function verifyTiles({page, root, session, initial, opene
   await find.getByRole('textbox').fill('after3-'+ids[3])
   await find.locator('output').getByText('1 / 1',{exact:true}).waitFor()
   await page.keyboard.press('Escape')
-  const chips = page.locator('[contenteditable=true]:visible [data-dsh-terminal-card]')
+  const chips = page.locator('[contenteditable=true]:visible [data-terminal-copilot-card]')
   for (const [i, label] of [[0,'…2.22'],[2,'…2.22 #2']]) {
     const grip = await bar(i)
     assert.equal(await grip.locator('.dts-tile-grip').innerText(), i ? '192.0.2.22 · 2' : '192.0.2.22')

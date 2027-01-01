@@ -63,7 +63,7 @@ module.exports = async function verify({ chromium, root, dir, child }) {
     } })
     await button.click()
     await cards.first().waitFor()
-    const chip = cards.locator('[data-dsh-terminal-card]')
+    const chip = cards.locator('[data-terminal-copilot-card]')
     async function checkCaret() {
       await editor.press('End')
       const offset = await chip.evaluate(el => {
@@ -255,7 +255,7 @@ module.exports = async function verify({ chromium, root, dir, child }) {
       await page.locator('dialog.dtq-preview[data-palette=' + expected + ']').waitFor()
     }
     await dialog.screenshot({ path: root + '/night.png' })
-    assert.equal(await page.evaluate(() => localStorage.getItem('dsh-terminal.palette.v1')), 'system')
+    assert.equal(await page.evaluate(() => localStorage.getItem('terminal-copilot.palette.v1')), 'system')
     await dialog.getByRole('button', { name: '原文' }).click()
     assert.equal(await code.textContent(), log)
     await dialog.getByRole('button', { name: '格式化' }).click()

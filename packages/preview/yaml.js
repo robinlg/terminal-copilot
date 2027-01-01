@@ -52,7 +52,17 @@ export function yamlRecords(source, offset = 0, documentOffset = 0) {
           /^BLOCK/.test(node.value.type))) fold(node.key.range[0], node.value.range[1])
       if (!node?.range) return
       const [start, stop] = node.range
-      if (isCollection(node) && typeof key === 'number') fold(start, stop)
+      if (typeof key === 'number') {
+        // A list marker may occupy a line of its own, before the item value.
+        const line = row(start)
+        const column = start - offsets[line]
+        let previous = line - 1
+        while (previous >= first && /^\s*(#|$)/.test(lines[previous].text)) previous--
+        if (previous >= first && !lines[line].text.slice(0, column).trim() &&
+            /^\s*-(?:\s+#.*)?\s*$/.test(lines[previous].text) && lines[previous].text.indexOf('-') < column) {
+          fold(offsets[previous], stop)
+        } else if (isCollection(node) || /^BLOCK/.test(node.type)) fold(start, stop)
+      }
       if (!isScalar(node)) return
       const type = key === 'key' ? 'key' : typeof node.value === 'number' ? 'number'
         : typeof node.value === 'boolean' || node.value === null ? 'literal' : 'string'

@@ -9,20 +9,21 @@ function readSelection(term) {
   return event.defaultPrevented ? data.getData('text/plain').replace(/\r\n?/g, '\n') : ''
 }
 
-// Migrate before the server hub restores tabs. Remove an old key only once
-// its replacement exists so closed layouts cannot reappear on restart.
+// Import once before restoring tabs. Keep existing profiles intact and avoid
+// resurrecting a closed layout after the new key has been cleared.
 function migratePreferences(storage, keys) {
-  for (const key of keys) {
-    try {
-      const area = window[storage]
-      const old = 'dsh-terminal-quote.' + key
-      const next = 'dsh-terminal.' + key
-      const value = area.getItem(old)
-      if (value === null) continue
-      if (area.getItem(next) === null) area.setItem(next, value)
-      area.removeItem(old)
-    } catch { /* Storage may be disabled or full. */ }
-  }
+  try {
+    const area = window[storage]
+    const marker = 'terminal-copilot.migrated.v1'
+    if (area.getItem(marker)) return
+    for (const key of keys) {
+      const next = 'terminal-copilot.' + key
+      if (area.getItem(next) !== null) continue
+      const value = area.getItem('dsh-terminal.' + key) ?? area.getItem('dsh-terminal-quote.' + key)
+      if (value !== null) area.setItem(next, value)
+    }
+    area.setItem(marker, '1')
+  } catch { /* Storage may be disabled or full. */ }
 }
 
 function apply(ctx) {
@@ -36,7 +37,7 @@ function apply(ctx) {
   })
   const side = ctx.sidebarRight
   ctx.slots.inject(dock, () => ctx.slots.register(
-    { name: dock, id: 'dsh-terminal/actions' },
+    { name: dock, id: 'terminal-copilot/actions' },
     function Dock({ sessionId, inputActions, useInput }) {
       const empty = useInput(input => !input.draft && !input.attachmentIds.length && input.phase === 'plain')
       React.useLayoutEffect(() => {

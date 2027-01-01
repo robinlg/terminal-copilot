@@ -21,3 +21,7 @@ test-results/
 # DSH loads the bundled client directly from a checkout.
 !/dist/
 !/dist/client.js
+
+# Local build artifacts
+/.npm-pack-*/
+/release/

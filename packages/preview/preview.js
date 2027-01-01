@@ -12,7 +12,7 @@ function control(label, className = '', glyph = label) {
   return button
 }
 
-const paletteKey = 'dsh-terminal.palette.v1'
+const paletteKey = 'terminal-copilot.palette.v1'
 const palettes = new Map([
   ['mist', '雾蓝灰'], ['paper', '暖纸棕'], ['night', '午夜蓝'],
   ['violet', '石墨紫'], ['classic', '经典蓝绿'], ['system', '跟随系统'],

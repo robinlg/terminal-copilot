@@ -1,0 +1,64 @@
+{
+  "name": "terminal-copilot",
+  "publisher": "robinlg",
+  "displayName": "Terminal Copilot",
+  "description": "在 WorkBuddy Code 的原生只读编辑器中预览终端选区，支持 JSON、SQL、YAML 和混合日志。",
+  "version": "0.3.2",
+  "repository": { "type": "git", "url": "https://github.com/robinlg/terminal-copilot.git" },
+  "engines": { "vscode": "^1.100.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "files": ["extension.cjs", "formatter.cjs", "mixed.tmLanguage.json", "json.tmLanguage.json", "yaml.tmLanguage.json", "THIRD_PARTY_NOTICES.txt", "README.md"],
+  "main": "./extension.cjs",
+  "contributes": {
+    "configurationDefaults": {
+      "[terminal-copilot-yaml]": { "editor.showFoldingControls": "always" },
+      "[terminal-copilot-log]": { "editor.showFoldingControls": "always" },
+      "[terminal-copilot-json]": { "editor.showFoldingControls": "always" }
+    },
+    "languages": [
+      { "id": "terminal-copilot-yaml", "aliases": ["终端 YAML"] },
+      { "id": "terminal-copilot-json", "aliases": ["终端 JSON"] },
+      { "id": "terminal-copilot-log", "aliases": ["终端混合日志"], "extensions": [".tc-log"] }
+    ],
+    "grammars": [
+      { "language": "terminal-copilot-yaml", "scopeName": "source.terminal-copilot-yaml", "path": "./yaml.tmLanguage.json" },
+      { "language": "terminal-copilot-json", "scopeName": "source.terminal-copilot-json", "path": "./json.tmLanguage.json" },
+      { "language": "terminal-copilot-log", "scopeName": "text.terminal-copilot", "path": "./mixed.tmLanguage.json" }
+    ],
+    "commands": [
+      { "command": "terminalCopilot.toggleRaw", "title": "切换原文与格式化", "icon": "$(file-code)" },
+      { "command": "terminalCopilot.find", "title": "查找预览内容", "icon": "$(search)" },
+      { "command": "terminalCopilot.format", "title": "选择预览格式…" },
+      { "command": "terminalCopilot.fold", "title": "全部折叠", "icon": "$(fold-all)" },
+      { "command": "terminalCopilot.unfold", "title": "全部展开", "icon": "$(unfold-all)" },
+      { "command": "terminalCopilot.preview", "title": "Terminal Copilot: 预览终端选区", "shortTitle": "预览终端选区", "icon": "$(open-preview)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "terminalCopilot.toggleRaw", "when": "resourceScheme == terminal-copilot", "group": "navigation@1" },
+        { "command": "terminalCopilot.find", "when": "resourceScheme == terminal-copilot", "group": "navigation@2" },
+        { "command": "terminalCopilot.format", "when": "resourceScheme == terminal-copilot", "group": "2_terminalCopilot@4" },
+        { "command": "terminalCopilot.fold", "when": "resourceScheme == terminal-copilot", "group": "2_terminalCopilot@7" },
+        { "command": "terminalCopilot.unfold", "when": "resourceScheme == terminal-copilot", "group": "2_terminalCopilot@8" }
+      ],
+      "commandPalette": [
+        { "command": "terminalCopilot.toggleRaw", "when": "resourceScheme == terminal-copilot" },
+        { "command": "terminalCopilot.find", "when": "resourceScheme == terminal-copilot" },
+        { "command": "terminalCopilot.format", "when": "resourceScheme == terminal-copilot" },
+        { "command": "terminalCopilot.fold", "when": "resourceScheme == terminal-copilot" },
+        { "command": "terminalCopilot.unfold", "when": "resourceScheme == terminal-copilot" }
+      ],
+      "terminal/context": [
+        { "command": "terminalCopilot.preview", "when": "terminalTextSelected", "group": "1_terminalCopilot@1" }
+      ],
+      "view/title": [
+        { "command": "terminalCopilot.preview", "when": "view == terminal", "group": "navigation@6" }
+      ]
+    },
+    "keybindings": [
+      { "command": "terminalCopilot.preview", "key": "ctrl+alt+p", "mac": "cmd+alt+p", "when": "terminalFocus && terminalTextSelected" }
+    ]
+  }
+}

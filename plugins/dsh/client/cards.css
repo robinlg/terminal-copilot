@@ -1,6 +1,6 @@
 /* Match the DevTool chip without requiring the browser plugin to be installed. */
 /* Keep the native inline quote atomic, including its own remove action. */
-[data-composer-quote]:has([data-dsh-terminal-card]) {
+[data-composer-quote]:has([data-terminal-copilot-card]) {
   display: inline-block;
   max-width: 100%;
   vertical-align: middle;
@@ -8,7 +8,7 @@
   margin: 0 0 4px;
   line-height: 0;
 }
-[data-quote-preview][data-dsh-terminal-card] {
+[data-quote-preview][data-terminal-copilot-card] {
   --dtq-ink: var(--dsw-alias-label-primary);
   --dtq-muted: var(--dsw-alias-label-secondary);
   --dtq-blue: var(--dsw-alias-state-business-primary);
@@ -29,16 +29,16 @@
     sans-serif;
   white-space: normal;
 }
-[data-quote-preview][data-dsh-terminal-card]:is(:hover, :focus-within) {
+[data-quote-preview][data-terminal-copilot-card]:is(:hover, :focus-within) {
   border-color: var(--dtq-blue);
 }
-[data-dsh-terminal-card] > [data-quote-preview-text] {
+[data-terminal-copilot-card] > [data-quote-preview-text] {
   display: block;
   min-width: 0;
   padding: 0;
   cursor: pointer;
 }
-[data-dsh-terminal-card] [data-quote-preview-text] > :first-child {
+[data-terminal-copilot-card] [data-quote-preview-text] > :first-child {
   display: block;
   font:
     550 13px/17px system-ui,
@@ -48,7 +48,7 @@
   white-space: nowrap;
   overflow: hidden;
 }
-[data-dsh-terminal-card] [data-quote-preview-text] > :first-child::before {
+[data-terminal-copilot-card] [data-quote-preview-text] > :first-child::before {
   content: '>_';
   font:
     600 12px/17px ui-monospace,
@@ -57,7 +57,7 @@
   margin-right: 5px;
 }
 /* Keep the native quote metadata available to the editor and detail popover. */
-[data-dsh-terminal-card] [data-quote-preview-text] > :not(:first-child) {
+[data-terminal-copilot-card] [data-quote-preview-text] > :not(:first-child) {
   position: absolute;
   width: 0;
   height: 0;
@@ -65,7 +65,7 @@
   overflow: hidden;
   pointer-events: none;
 }
-[data-dsh-terminal-card] > button {
+[data-terminal-copilot-card] > button {
   order: 1;
   align-self: center;
   width: 20px;
@@ -73,14 +73,14 @@
   color: var(--dtq-muted);
   cursor: pointer;
 }
-[data-dsh-terminal-card] > button:hover {
+[data-terminal-copilot-card] > button:hover {
   background: color-mix(in srgb, currentColor 10%, transparent);
   color: var(--dtq-ink);
 }
-[data-dsh-terminal-card] > button svg:first-child,
-[data-dsh-terminal-card]:not([data-removable]) > :first-child {
+[data-terminal-copilot-card] > button svg:first-child,
+[data-terminal-copilot-card]:not([data-removable]) > :first-child {
   display: none;
 }
-[data-dsh-terminal-card] > button svg:last-child {
+[data-terminal-copilot-card] > button svg:last-child {
   opacity: 1;
 }

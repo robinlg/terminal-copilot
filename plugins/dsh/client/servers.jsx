@@ -2,7 +2,8 @@ import { createTiles } from './terminal-tiles.js'
 import { leaves } from './tile-layout.js'
 import { tabArchive } from './tab-archive.js'
 import backgrounds from './backgrounds.json'
-import { parseSSH, address, connectionSession, launchTerminal, serverFields, sshCommand, terminalQuoteSummary } from './servers.js'
+import { parseSSH, address, serverFields, sshCommand } from '../../../packages/core/ssh.js'
+import { connectionSession, launchTerminal, terminalQuoteSummary } from './servers.js'
 
 export { installTerminalFind } from './terminal-find.js'
 
@@ -23,7 +24,7 @@ const paths = {
   refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
 }
 async function request(input) {
-  const response = await fetch('api/dsh-terminal/servers', {
+  const response = await fetch('api/terminal-copilot/servers', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input),
   })
   if (!response.ok) throw Error('无法连接服务器列表，请重启 DSH')
@@ -37,7 +38,7 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
   const side = ctx.sidebarRight
   const selectedSession = () => ctx.uiSession.adapter.current.getSnapshot().key
   let lastSelection = selectedSession()
-  const kind = 'terminal-servers', id = 'dsh-terminal/' + kind
+  const kind = 'terminal-servers', id = 'terminal-copilot/' + kind
   const lifetime = new AbortController()
   let pending, timer, opening = false
   const toast = document.createElement('div')
@@ -164,7 +165,7 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
     const css = selectors.length ? selectors.join(',') + ' { display: none !important; }' : ''
     if (draftStyle.textContent !== css) draftStyle.textContent = css
   }
-  const archive = tabArchive(ctx, 'dsh-terminal.managed-tabs', notify, id => {
+  const archive = tabArchive(ctx, 'terminal-copilot.managed-tabs', notify, id => {
     connections.delete(id)
     syncDraftRows()
   })
@@ -175,7 +176,7 @@ export function install(ctx, React, createPortal, { Menu, panel, emptyDraft }) {
   })
   // A renderer reload loses the JS map. Match only plugin-launched terminals
   // still present in DSH's inventory, without mounting a view or replaying SSH.
-  const labelsKey = 'dsh-terminal.open-labels'
+  const labelsKey = 'terminal-copilot.open-labels'
   function saveLabels() {
     try {
       const labels = Array.from(terminals.values(), t => [t.contentId, t.name, connections.has(t.id), t.number])

@@ -2,7 +2,7 @@
 // Mark only our existing summary shape, leaving the quote and remove button intact.
 function installTerminalCards(open, capture) {
   const selector = '[data-composer-quote] [data-quote-preview-text]'
-  const marker = 'data-dsh-terminal-card'
+  const marker = 'data-terminal-copilot-card'
 
   function update(source) {
     const card = source.closest('[data-quote-preview]')
@@ -42,7 +42,7 @@ function installTerminalCards(open, capture) {
   scan(document.body)
 
   function activate(event) {
-    const source = event.target.closest?.('[data-dsh-terminal-card] [data-quote-preview-text]')
+    const source = event.target.closest?.('[data-terminal-copilot-card] [data-quote-preview-text]')
     if (!source) return
     if (event.type === 'keydown') {
       if (event.key !== 'Enter' && event.key !== ' ') return
@@ -55,7 +55,7 @@ function installTerminalCards(open, capture) {
   document.addEventListener('keydown', activate, capture)
   return () => {
     observer.disconnect()
-    for (const card of document.querySelectorAll('[data-dsh-terminal-card]')) {
+    for (const card of document.querySelectorAll('[data-terminal-copilot-card]')) {
       reset(card, card.querySelector('[data-quote-preview-text]'))
     }
   }

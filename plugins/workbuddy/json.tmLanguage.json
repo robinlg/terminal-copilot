@@ -1,0 +1,4 @@
+{
+  "scopeName": "source.terminal-copilot-json",
+  "patterns": [{ "include": "source.json" }]
+}
