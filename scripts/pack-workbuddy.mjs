@@ -17,9 +17,9 @@ try {
     platform: 'node', target: 'node20', format: 'cjs', external: ['vscode'],
     outdir: stage, outExtension: { '.js': '.cjs' }, minify: true,
   })
-  for (const file of ['package.json', 'README.md', 'mixed.tmLanguage.json', 'json.tmLanguage.json', 'yaml.tmLanguage.json']) copyFileSync(join(source, file), join(stage, file))
+  for (const file of ['package.json', 'LICENSE', 'README.md', 'mixed.tmLanguage.json', 'json.tmLanguage.json', 'yaml.tmLanguage.json']) copyFileSync(join(source, file), join(stage, file))
   copyFileSync(join(root, 'docs/THIRD_PARTY_NOTICES.txt'), join(stage, 'THIRD_PARTY_NOTICES.txt'))
-  execFileSync('vsce', ['package', '--no-dependencies', '--skip-license', '--out',
+  execFileSync('vsce', ['package', '--no-dependencies', '--out',
     join(out, pkg.name + '-' + pkg.version + '.vsix')], { cwd: stage, stdio: 'inherit' })
 } finally {
   rmSync(stage, { recursive: true, force: true })

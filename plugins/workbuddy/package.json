@@ -1,6 +1,7 @@
 {
   "name": "terminal-copilot",
   "publisher": "robinlg",
+  "license": "MIT",
   "displayName": "Terminal Copilot",
   "description": "在 WorkBuddy Code 的原生只读编辑器中预览终端选区，支持 JSON、SQL、YAML 和混合日志。",
   "version": "0.3.2",
@@ -9,7 +10,7 @@
   "categories": ["Other"],
   "extensionKind": ["ui"],
   "activationEvents": ["onStartupFinished"],
-  "files": ["extension.cjs", "formatter.cjs", "mixed.tmLanguage.json", "json.tmLanguage.json", "yaml.tmLanguage.json", "THIRD_PARTY_NOTICES.txt", "README.md"],
+  "files": ["extension.cjs", "formatter.cjs", "mixed.tmLanguage.json", "json.tmLanguage.json", "yaml.tmLanguage.json", "THIRD_PARTY_NOTICES.txt", "LICENSE", "README.md"],
   "main": "./extension.cjs",
   "contributes": {
     "configurationDefaults": {
