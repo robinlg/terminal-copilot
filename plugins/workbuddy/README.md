@@ -31,3 +31,7 @@ npm run pack:workbuddy
 ## 适用范围
 
 扩展只在执行预览命令时读取当前原生终端的选区，在本机处理。终端和对话操作由 IDE 提供。选区读取依赖 WorkBuddy Code 接口，普通 VS Code 不保证支持。
+
+## 开发与测试
+
+生成 VSIX 后，在仓库根目录运行 `npm run test:workbuddy`。测试在隔离的 WorkBuddy Code 窗口中验证终端选区和只读预览。追加 `-- --mixed`、`-- --yaml` 或 `-- --keyboard` 可分别测试混合日志、YAML 折叠或快捷键。

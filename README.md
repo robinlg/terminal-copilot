@@ -40,7 +40,11 @@
 
 ## 开发与打包
 
-在根目录使用 Node.js 24 执行 `npm ci`。DSH 的 GitHub 安装直接加载 [dist/client.js](dist/client.js)，修改共享模块或 DSH 客户端后请运行 `npm run build` 并同步提交生成文件。
+在仓库根目录使用 Node.js 24 运行 `npm ci`，按 [package-lock.json](package-lock.json) 安装开发依赖。更新依赖时请同时提交锁文件。
+
+WorkBuddy Code 的扩展入口是 [plugins/workbuddy/extension.cjs](plugins/workbuddy/extension.cjs)。修改扩展后先运行 `npm run pack:workbuddy` 生成 VSIX，再运行 `npm run test:workbuddy` 验证安装包。`npm run test:workbuddy:vsix` 是同一测试的别名。
+
+DSH 的 GitHub 安装直接加载 [dist/client.js](dist/client.js)，修改共享模块或 DSH 客户端后请运行 `npm run build` 并同步提交生成文件。
 
 | 命令 | 用途 |
 | --- | --- |

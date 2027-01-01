@@ -47,7 +47,8 @@
     "pretest:desktop": "node scripts/build-dsh.cjs",
     "pack:dsh": "node scripts/pack-npm.mjs release",
     "pack:workbuddy": "npm exec --yes --package=@vscode/vsce@3.6.2 -- node scripts/pack-workbuddy.mjs",
-    "test:workbuddy": "node tests/workbuddy/ide.mjs"
+    "test:workbuddy": "node tests/workbuddy/ide.mjs",
+    "test:workbuddy:vsix": "npm run test:workbuddy --"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

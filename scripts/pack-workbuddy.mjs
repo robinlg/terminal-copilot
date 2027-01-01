@@ -13,7 +13,7 @@ const stage = mkdtempSync(join(tmpdir(), 'terminal-copilot-'))
 try {
   mkdirSync(out, { recursive: true })
   buildSync({
-    entryPoints: ['extension.js', 'formatter.js'].map(file => join(source, file)), bundle: true,
+    entryPoints: [pkg.main, 'formatter.js'].map(file => join(source, file)), bundle: true,
     platform: 'node', target: 'node20', format: 'cjs', external: ['vscode'],
     outdir: stage, outExtension: { '.js': '.cjs' }, minify: true,
   })
